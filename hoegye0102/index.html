@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
+<title>회계01-02장</title>
+<meta name="theme-color" content="#1b2445">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;600;700&family=Noto+Serif+KR:wght@400;700&display=swap">
+<style>
+:root{color-scheme:light;--desk:#1b2445;--txt:#14161c;--mute:#6b7080;--acc:#e63946;--ok:#1a9a4b;--line:#e3e5ec}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--desk);color:#eef1fa;font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow:hidden;display:flex;flex-direction:column;height:100dvh;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+button:focus-visible{outline:3px solid #ffd60a;outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.bar{padding:10px 16px 0;display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between}
+.ttl{display:flex;align-items:center;gap:8px 10px;flex:1 1 100%;flex-wrap:wrap}
+.acts{display:flex;gap:6px;flex:none}
+.ab{height:40px;padding:0 14px;border-radius:10px;background:#fff;color:var(--desk);font-weight:600;font-size:14px;white-space:nowrap}
+.ab.sub{background:#ffffff1f;color:#fff}
+.ab.mk{background:none;color:#ff8a93;border:2px solid var(--acc)}
+.ab.mk[aria-pressed=true]{background:var(--acc);color:#fff}
+@media(max-width:600px){.prog{flex-basis:100%;order:3}.ab{padding:0 10px}}
+.ttl h1{margin:0;font-size:19px;font-weight:700;white-space:nowrap;flex:none}
+.prog{flex:1 1 200px;display:flex;white-space:nowrap;align-items:center;gap:10px;height:40px;padding:0 12px;border-radius:10px;background:#ffffff14;font-size:14px;color:#c9cfe2}
+.prog b{color:#fff}
+.pb{flex:1;min-width:40px;height:8px;border-radius:4px;background:#ffffff26;overflow:hidden}
+.pb i{display:block;height:100%;width:0;background:#fff;border-radius:4px}
+.prog svg{width:16px;height:16px;flex:none}
+#tools{display:flex;gap:4px;flex-wrap:wrap;align-items:center;flex:1 1 100%}
+.tl{height:44px;padding:0 12px;border-radius:12px;display:flex;align-items:center;gap:7px;font-size:14px;color:#c9cfe2}
+.tl i{width:16px;height:16px;border-radius:50%;border:2px solid #ffffffaa}
+.tl svg{width:18px;height:18px}
+.tl[aria-pressed=true]{background:#fff;color:var(--desk)}
+.tl[aria-pressed=true] i{border-color:var(--desk)}
+.sep{width:1px;height:26px;background:#ffffff2a;margin:0 4px}
+.ansrow{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 16px 12px;border-bottom:1px solid #ffffff1a}
+.nv{height:46px;padding:0 18px;border-radius:12px;background:#ffffff1a;font-weight:600;font-size:15px}
+.nv:disabled{opacity:.35;cursor:default}
+.nv.go{background:var(--acc);color:#fff}
+#omr{display:flex;gap:clamp(8px,2.4vw,18px);align-items:center}
+.o{width:clamp(40px,7.2vw,48px);height:clamp(40px,7.2vw,48px);border-radius:50%;border:2px solid #ffffff88;font:700 17px "Noto Sans KR",sans-serif;color:#fff}
+.o.on{background:#fff;color:var(--desk);border-color:#fff}
+.o.ok{border-color:#4fd18b;box-shadow:0 0 0 3px #4fd18b55}
+.o.no{background:var(--acc);border-color:var(--acc);color:#fff}
+.o.on.ok{background:#4fd18b;border-color:#4fd18b;color:#0b2a17}
+.o:disabled{cursor:default}
+@media(max-width:980px){.tl span{display:none}.tl{padding:0 10px}}@media(max-width:600px){.nv{padding:0 12px}}
+</style>
+<header class="bar">
+  <div class="ttl">
+    <h1 id="title"></h1>
+    <button class="prog" id="prog" aria-label="문제 목록 열기"><span id="ptxt"></span><span class="pb"><i id="pbar"></i></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="6" height="6" rx="1"/><rect x="14" y="4" width="6" height="6" rx="1"/><rect x="4" y="14" width="6" height="6" rx="1"/><rect x="14" y="14" width="6" height="6" rx="1"/></svg></button>
+    <div class="acts"><button class="ab" id="g1">이 문제 채점</button><button class="ab" id="g2">푼 문제 채점</button><button class="ab sub" id="rsbtn">초기화</button><button class="ab mk" id="mkbtn" aria-pressed="false">오답 마크</button></div>
+  </div>
+  <div id="tools" role="toolbar" aria-label="필기 도구"></div>
+</header>
+<div class="ansrow">
+  <button class="nv" id="prev">이전</button>
+  <div id="omr" role="group" aria-label="답안 표기"></div>
+  <button class="nv go" id="next">다음</button>
+</div>
+
+<style>
+#zw{position:relative;overflow:hidden}
+#scroller{flex:1;overflow:auto;overscroll-behavior:contain;background:#fff;color:var(--txt)}
+.sheet{transform-origin:0 0;position:relative;padding:26px 20px 0;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sheet canvas{position:absolute;inset:0;width:100%;height:100%}
+#live{touch-action:none;cursor:crosshair}
+.col{max-width:860px;margin:0 auto}
+.meta{display:flex;justify-content:space-between;gap:8px 14px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin:0 0 12px}
+.src{border:1.5px solid var(--line);border-radius:6px;padding:1px 8px;font-size:13px}
+.mtag{color:var(--acc);font-weight:600;margin-left:8px}
+.toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:var(--desk);color:#fff;padding:12px 18px;border-radius:12px;z-index:7;font-size:15px;box-shadow:0 10px 26px #0005;white-space:nowrap}
+.toast[hidden]{display:none}
+.qt{font:19px/1.75 "Noto Serif KR",serif;margin:0 0 18px;padding-left:1.6em;text-indent:-1.6em}
+.qt b{display:inline-block;width:1.6em;text-indent:0}
+.box{border:1.5px solid #c9cdd8;padding:12px 16px;margin:0 0 20px;font:17px/1.7 "Noto Serif KR",serif}
+.box p{margin:0 0 4px}.box p:last-child{margin:0}
+.qx{font:17px/1.7 "Noto Serif KR",serif;margin:0 0 12px;padding-left:10px}
+.qtb{margin:0 0 20px}
+.qtb table{border-collapse:collapse;width:100%;font:16px/1.6 "Noto Serif KR",serif}
+.qtb th,.qtb td{border:1px solid #c9cdd8;padding:6px 10px;text-align:center;vertical-align:middle}
+.qtb th{background:#f1f3f8;font-weight:700}
+.hg{padding-left:1.6em;text-indent:-1.6em}
+.chs{display:grid;gap:6px;font:18px/1.7 "Noto Serif KR",serif}
+.ch{margin:0;padding:8px 10px 8px calc(1.8em + 10px);text-indent:-1.8em;border-radius:8px}
+.ch span{display:inline-block;width:1.8em;text-indent:0}
+.ch.ok{background:#e2f5e9;box-shadow:inset 4px 0 var(--ok)}
+.ch.no{background:#fde7ea;box-shadow:inset 4px 0 var(--acc)}
+.memo{margin-top:28px;min-height:60vh;border-top:1px dashed #c9cdd8;padding-top:8px;font-size:13px;color:#a3a8b6;
+ background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='6' height='38'%3E%3Cpath d='M0 37.5h2.5' stroke='%23c3c8d4' stroke-width='1'/%3E%3C/svg%3E") 0 0/6px 38px repeat}
+.expw{padding:0 20px 40px}
+.exp{border-top:2px solid var(--txt);padding-top:16px;font-size:16px;line-height:1.7}
+.exp h3{margin:0 0 4px;font-size:18px}
+.exp .law{color:var(--mute);font-size:14px;margin:0 0 12px}
+.exp p{margin:0 0 10px}
+.exp h4{font-size:15px;margin:16px 0 8px}
+.exp table{border-collapse:collapse;width:100%;font-size:15px;margin:4px 0 12px}
+.exp th,.exp td{border:1px solid var(--line);padding:8px 10px;vertical-align:top;text-align:left}
+.exp th{background:#f4f5f8;font-weight:600}
+.tw{overflow-x:auto}
+.qi,.ei{display:block;width:100%;height:auto;-webkit-user-drag:none;user-select:none;pointer-events:none}
+.qi{margin:0 0 4px}
+.ei{margin:0 0 6px}
+</style>
+<main id="scroller">
+  <div id="zw">
+  <div class="sheet" id="sheet">
+    <div class="col" id="col">
+      <div id="qbox"></div>
+      <div class="memo">계산 · 메모</div>
+    </div>
+    <canvas id="ink"></canvas>
+    <canvas id="live"></canvas>
+  </div>
+  </div>
+  <section class="expw" id="expw" hidden><div class="col exp" id="exp"></div></section>
+</main>
+
+<style>
+.layer{position:fixed;inset:0;background:#0b1020cc;display:flex;align-items:center;justify-content:center;padding:16px;z-index:5}
+.layer[hidden]{display:none}
+.card{background:#fff;color:var(--txt);border-radius:14px;padding:24px;width:min(640px,100%);max-height:92dvh;overflow:auto}
+.card h2{margin:0 0 4px;font-size:22px}
+.card p{margin:0 0 14px;color:#454a58}
+.big{font:700 52px/1.05 "Noto Sans KR",sans-serif;margin:0 0 6px;color:var(--txt)!important}
+.big small{font-size:24px;color:var(--mute);font-weight:600}
+.gd{display:grid;grid-template-columns:repeat(auto-fill,minmax(44px,1fr));gap:8px;margin:0 0 18px}
+.gb{aspect-ratio:1;border-radius:50%;border:2px solid #c9cdd8;font-weight:600;font-size:15px;color:var(--txt)}
+.gb.done{background:#dfe4f3;border-color:var(--desk)}
+.gb.cur{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--desk)}
+.gb.ok{background:var(--ok);border-color:var(--ok);color:#fff}
+.gb.no{background:var(--acc);border-color:var(--acc);color:#fff}
+.gb{position:relative}
+.glab{grid-column:1/-1;font-size:14px;font-weight:600;color:var(--mute);margin-top:6px}.glab:first-child{margin-top:0}.gb.mk::after{content:"";position:absolute;top:-3px;right:-3px;width:11px;height:11px;border-radius:50%;background:var(--acc);border:2px solid #fff}
+.gb.no.mk::after{background:#ffd60a}
+.rows{display:grid;gap:6px;margin-bottom:18px}
+.row{display:grid;grid-template-columns:3.6em minmax(0,1fr) auto auto 1.6em;gap:10px;align-items:center;text-align:left;padding:10px 12px;border-radius:10px;background:#f3f4f8;font-size:15px;min-height:44px;color:var(--txt)}
+.row .rt{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;color:#454a58}
+.row em{font-style:normal;font-weight:700;font-size:18px;text-align:center}
+.row.ok em{color:var(--ok)}.row.no em{color:var(--acc)}
+.row.no{background:#fdeef0}
+.ra{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.btn{height:46px;padding:0 18px;border-radius:10px;background:#eceef4;font-weight:600;color:var(--txt)}
+.btn.pri{background:var(--desk);color:#fff}
+@media(max-width:520px){.row{grid-template-columns:3.6em auto auto 1.6em}.row .rt{display:none}}
+</style>
+<div class="toast" id="toast" role="status" hidden></div>
+<div class="layer" id="lst" hidden><div class="card" id="lstcard" role="dialog" aria-label="문제 목록"></div></div>
+<div class="layer" id="res" hidden><div class="card" id="rescard" role="dialog" aria-label="채점 결과"></div></div>
+<div class="layer" id="rst" hidden><div class="card" role="dialog" aria-modal="true" aria-labelledby="rsth"><h2 id="rsth">초기화</h2><p>고른 답, 채점 결과, 필기를 지우고 안 푼 상태로 되돌려요. 오답 마크는 남겨 둬요.</p><div class="ra"><button class="btn" id="rsno">취소</button><button class="btn" id="rsone">이 문제만</button><button class="btn pri" id="rsall">전체 문제</button></div></div></div>
+<div class="layer" id="dlg" hidden><div class="card" role="dialog" aria-modal="true"><p id="dlgmsg"></p><div class="ra"><button class="btn" id="dlgno">취소</button><button class="btn pri" id="dlgyes">채점하기</button></div></div></div>
+
+<script>
+{
+const DATA={"title":"회계 01·02장","key":"hg0102","sections":[{"n":1,"t":"[일반적으로 인정된 회계원칙(GAAP)과 한국채택국제회계기준(K - IFRS)] GAAP","label":"PART 01 유형 01","full":"PART 01 재무회계와 회계원칙 · 유형 01 [일반적으로 인정된 회계원칙(GAAP)과 한국채택국제회계기준(K - IFRS)] GAAP"},{"n":2,"t":"[일반적으로 인정된 회계원칙(GAAP)과 한국채택국제회계기준(K - IFRS)] K - IFRS","label":"PART 01 유형 02","full":"PART 01 재무회계와 회계원칙 · 유형 02 [일반적으로 인정된 회계원칙(GAAP)과 한국채택국제회계기준(K - IFRS)] K - IFRS"},{"n":3,"t":"[거래의 기록] 회계등식","label":"PART 02 유형 01","full":"PART 02 회계원리 · 유형 01 [거래의 기록] 회계등식"},{"n":4,"t":"[거래의 기록] 회계적 거래의 식별","label":"PART 02 유형 02","full":"PART 02 회계원리 · 유형 02 [거래의 기록] 회계적 거래의 식별"},{"n":5,"t":"[장부기록의 과정] 계정의 의의","label":"PART 02 유형 03","full":"PART 02 회계원리 · 유형 03 [장부기록의 과정] 계정의 의의"},{"n":6,"t":"[장부기록의 과정] 거래의 분개","label":"PART 02 유형 04","full":"PART 02 회계원리 · 유형 04 [장부기록의 과정] 거래의 분개"},{"n":7,"t":"[장부기록의 과정] 전기","label":"PART 02 유형 05","full":"PART 02 회계원리 · 유형 05 [장부기록의 과정] 전기"},{"n":8,"t":"[장부기록의 과정] 장부의 마감","label":"PART 02 유형 06","full":"PART 02 회계원리 · 유형 06 [장부기록의 과정] 장부의 마감"},{"n":9,"t":"[장부기록의 과정] 시산표와 복식부기의 자기검증기능","label":"PART 02 유형 07","full":"PART 02 회계원리 · 유형 07 [장부기록의 과정] 시산표와 복식부기의 자기검증기능"},{"n":10,"t":"[회계순환과정] 결산수정분개","label":"PART 02 유형 08","full":"PART 02 회계원리 · 유형 08 [회계순환과정] 결산수정분개"},{"n":11,"t":"[종합] 결산수정분개의 다양한 풀이방법 · 결산수정분개 풀이방법 A형","label":"PART 02 유형 09","full":"PART 02 회계원리 · 유형 09 [종합] 결산수정분개의 다양한 풀이방법"},{"n":12,"t":"[종합] 결산수정분개의 다양한 풀이방법 · 결산수정분개 풀이방법 B형","label":"PART 02 유형 09","full":"PART 02 회계원리 · 유형 09 [종합] 결산수정분개의 다양한 풀이방법"},{"n":13,"t":"[종합] 결산수정분개의 다양한 풀이방법 · 결산수정분개 풀이방법 C형","label":"PART 02 유형 09","full":"PART 02 회계원리 · 유형 09 [종합] 결산수정분개의 다양한 풀이방법"},{"n":14,"t":"[종합] 결산수정분개의 다양한 풀이방법 · 결산수정분개 풀이방법 D형","label":"PART 02 유형 09","full":"PART 02 회계원리 · 유형 09 [종합] 결산수정분개의 다양한 풀이방법"},{"n":15,"t":"[종합] 결산수정분개의 다양한 풀이방법 · 결산수정분개 풀이방법 E형","label":"PART 02 유형 09","full":"PART 02 회계원리 · 유형 09 [종합] 결산수정분개의 다양한 풀이방법"},{"n":16,"t":"[종합] 결산수정분개의 다양한 풀이방법 · 결산수정분개 풀이방법 F형","label":"PART 02 유형 09","full":"PART 02 회계원리 · 유형 09 [종합] 결산수정분개의 다양한 풀이방법"},{"n":17,"t":"[종합] 결산수정분개의 다양한 풀이방법 · 결산수정분개 풀이방법 G형","label":"PART 02 유형 09","full":"PART 02 회계원리 · 유형 09 [종합] 결산수정분개의 다양한 풀이방법"},{"n":18,"t":"회계원리 종합 서술형 문제","label":"PART 02 유형 10","full":"PART 02 회계원리 · 유형 10 회계원리 종합 서술형 문제"}],"problems":[{"id":"1-00","sec":1,"no":"대표","src":"2021년 국가직 9급","img":[{"src":"q01-00.webp","w":1557,"h":541}],"nch":4,"ans":1,"eimg":[{"src":"e01-00-0.webp","w":1557,"h":931}]},{"id":"1-01","sec":1,"no":"01","src":"2020년 국가직 9급","img":[{"src":"q01-01.webp","w":1557,"h":381}],"nch":4,"ans":1,"eimg":[{"src":"e01-01-0.webp","w":1557,"h":158}]},{"id":"2-00","sec":2,"no":"대표","src":"2021년 국가직 9급","img":[{"src":"q02-00.webp","w":1557,"h":487}],"nch":4,"ans":2,"eimg":[{"src":"e02-00-0.webp","w":1557,"h":826}]},{"id":"2-01","sec":2,"no":"01","src":"2011년 국가직 7급","img":[{"src":"q02-01.webp","w":1557,"h":594}],"nch":4,"ans":2,"eimg":[{"src":"e02-01-0.webp","w":1557,"h":961}]},{"id":"2-02","sec":2,"no":"02","src":"2011년 국가직 9급","img":[{"src":"q02-02.webp","w":1557,"h":487}],"nch":4,"ans":4,"eimg":[{"src":"e02-02-0.webp","w":1557,"h":159}]},{"id":"3-00","sec":3,"no":"대표","src":"2013년 지방직 9급","img":[{"src":"q03-00.webp","w":1557,"h":482}],"nch":4,"ans":2,"eimg":[{"src":"e03-00-0.webp","w":1557,"h":1444}]},{"id":"3-01","sec":3,"no":"01","src":"2020년 국가직 7급","img":[{"src":"q03-01.webp","w":1557,"h":599}],"nch":4,"ans":2,"eimg":[{"src":"e03-01-0.webp","w":1557,"h":1320}]},{"id":"3-02","sec":3,"no":"02","src":"2013년 국가직 9급","img":[{"src":"q03-02.webp","w":1557,"h":777}],"nch":4,"ans":3,"eimg":[{"src":"e03-02-0.webp","w":1557,"h":1045}]},{"id":"3-03","sec":3,"no":"03","src":"2017년 국가직 7급","img":[{"src":"q03-03.webp","w":1557,"h":1035}],"nch":4,"ans":2,"eimg":[{"src":"e03-03-0.webp","w":1557,"h":276}]},{"id":"3-04","sec":3,"no":"04","src":"","img":[{"src":"q03-04.webp","w":1557,"h":773}],"nch":4,"ans":2,"eimg":[{"src":"e03-04-0.webp","w":1557,"h":1016}]},{"id":"4-00","sec":4,"no":"대표","src":"2011년 국가직 7급","img":[{"src":"q04-00.webp","w":1557,"h":541}],"nch":4,"ans":4,"eimg":[{"src":"e04-00-0.webp","w":1557,"h":1089}]},{"id":"4-01","sec":4,"no":"01","src":"2012년 지방직 9급","img":[{"src":"q04-01.webp","w":1557,"h":599}],"nch":4,"ans":3,"eimg":[{"src":"e04-01-0.webp","w":1557,"h":749}]},{"id":"4-02","sec":4,"no":"02","src":"2025년 국가직 9급","img":[{"src":"q04-02.webp","w":1557,"h":381}],"nch":4,"ans":1,"eimg":[{"src":"e04-02-0.webp","w":1557,"h":427}]},{"id":"5-00","sec":5,"no":"대표","src":"2012년 국가직 9급","img":[{"src":"q05-00.webp","w":1557,"h":253}],"nch":4,"ans":1,"eimg":[{"src":"e05-00-0.webp","w":1557,"h":615}]},{"id":"6-00","sec":6,"no":"대표","src":"2013년 국가직 9급","img":[{"src":"q06-00.webp","w":1557,"h":379}],"nch":4,"ans":3,"eimg":[{"src":"e06-00-0.webp","w":1557,"h":562}]},{"id":"6-01","sec":6,"no":"01","src":"2015년 국가직 9급","img":[{"src":"q06-01.webp","w":1557,"h":606}],"nch":4,"ans":1,"eimg":[{"src":"e06-01-0.webp","w":1557,"h":1194}]},{"id":"7-00","sec":7,"no":"대표","src":"2021년 국가직 9급","img":[{"src":"q07-00.webp","w":1557,"h":725}],"nch":4,"ans":3,"eimg":[{"src":"e07-00-0.webp","w":1557,"h":809}]},{"id":"7-01","sec":7,"no":"01","src":"2023년 국가직 9급","img":[{"src":"q07-01.webp","w":1557,"h":770}],"nch":4,"ans":1,"eimg":[{"src":"e07-01-0.webp","w":1557,"h":458}]},{"id":"8-00","sec":8,"no":"대표","src":"2020년 국가직 9급","img":[{"src":"q08-00.webp","w":1557,"h":1285}],"nch":4,"ans":1,"eimg":[{"src":"e08-00-0.webp","w":1557,"h":868}]},{"id":"8-01","sec":8,"no":"01","src":"2021년 국가직 9급","img":[{"src":"q08-01.webp","w":1557,"h":797}],"nch":4,"ans":3,"eimg":[{"src":"e08-01-0.webp","w":1557,"h":609}]},{"id":"8-02","sec":8,"no":"02","src":"2016년 국가직 9급","img":[{"src":"q08-02.webp","w":1557,"h":660}],"nch":4,"ans":2,"eimg":[{"src":"e08-02-0.webp","w":1557,"h":715}]},{"id":"8-03","sec":8,"no":"03","src":"2022년 지방직 9급","img":[{"src":"q08-03.webp","w":1557,"h":597}],"nch":4,"ans":1,"eimg":[{"src":"e08-03-0.webp","w":1557,"h":404}]},{"id":"8-04","sec":8,"no":"04","src":"2026년 국가직 9급","img":[{"src":"q08-04.webp","w":1557,"h":611}],"nch":4,"ans":4,"eimg":[{"src":"e08-04-0.webp","w":1557,"h":159}]},{"id":"9-00","sec":9,"no":"대표","src":"2020년 국가직 7급","img":[{"src":"q09-00.webp","w":1557,"h":541}],"nch":4,"ans":3,"eimg":[{"src":"e09-00-0.webp","w":1557,"h":1034}]},{"id":"9-01","sec":9,"no":"01","src":"2021년 국가직 9급","img":[{"src":"q09-01.webp","w":1557,"h":599}],"nch":4,"ans":1,"eimg":[{"src":"e09-01-0.webp","w":1557,"h":965}]},{"id":"9-02","sec":9,"no":"02","src":"2012년 지방직 9급","img":[{"src":"q09-02.webp","w":1557,"h":541}],"nch":4,"ans":3,"eimg":[{"src":"e09-02-0.webp","w":1557,"h":735}]},{"id":"10-00","sec":10,"no":"대표","src":"2019년 국가직 7급","img":[{"src":"q10-00.webp","w":1557,"h":712}],"nch":4,"ans":3,"eimg":[{"src":"e10-00-0.webp","w":1557,"h":1532}]},{"id":"10-01","sec":10,"no":"01","src":"2021년 국가직 9급","img":[{"src":"q10-01.webp","w":1557,"h":669}],"nch":4,"ans":4,"eimg":[{"src":"e10-01-0.webp","w":1557,"h":1542}]},{"id":"10-02","sec":10,"no":"02","src":"2019년 국가직 9급","img":[{"src":"q10-02.webp","w":1557,"h":845}],"nch":4,"ans":1,"eimg":[{"src":"e10-02-0.webp","w":1557,"h":1659}]},{"id":"10-03","sec":10,"no":"03","src":"2018년 국가직 7급","img":[{"src":"q10-03.webp","w":1557,"h":966}],"nch":4,"ans":2,"eimg":[{"src":"e10-03-0.webp","w":1557,"h":1352}]},{"id":"10-04","sec":10,"no":"04","src":"2018년 서울시 9급","img":[{"src":"q10-04.webp","w":1557,"h":750}],"nch":4,"ans":3,"eimg":[{"src":"e10-04-0.webp","w":1557,"h":2086}]},{"id":"10-05","sec":10,"no":"05","src":"2018년 지방직 9급","img":[{"src":"q10-05.webp","w":1557,"h":1566}],"nch":4,"ans":2,"eimg":[{"src":"e10-05-0.webp","w":1557,"h":1543},{"src":"e10-05-1.webp","w":1557,"h":844}]},{"id":"10-06","sec":10,"no":"06","src":"2017년 국가직 7급","img":[{"src":"q10-06.webp","w":1557,"h":918}],"nch":4,"ans":3,"eimg":[{"src":"e10-06-0.webp","w":1557,"h":2177}]},{"id":"10-07","sec":10,"no":"07","src":"2017년 국가직 7급","img":[{"src":"q10-07.webp","w":1557,"h":763}],"nch":4,"ans":4,"eimg":[{"src":"e10-07-0.webp","w":1557,"h":1487}]},{"id":"10-08","sec":10,"no":"08","src":"2015년 지방직 9급","img":[{"src":"q10-08.webp","w":1557,"h":664}],"nch":4,"ans":2,"eimg":[{"src":"e10-08-0.webp","w":1557,"h":1555}]},{"id":"10-09","sec":10,"no":"09","src":"2015년 지방직 9급","img":[{"src":"q10-09.webp","w":1557,"h":770}],"nch":4,"ans":1,"eimg":[{"src":"e10-09-0.webp","w":1557,"h":1471}]},{"id":"10-10","sec":10,"no":"10","src":"2015년 국가직 9급","img":[{"src":"q10-10.webp","w":1557,"h":653}],"nch":4,"ans":1,"eimg":[{"src":"e10-10-0.webp","w":1557,"h":1388}]},{"id":"10-11","sec":10,"no":"11","src":"2023년 국가직 9급","img":[{"src":"q10-11.webp","w":1557,"h":486}],"nch":4,"ans":2,"eimg":[{"src":"e10-11-0.webp","w":1557,"h":406}]},{"id":"10-12","sec":10,"no":"12","src":"2023년 지방직 9급","img":[{"src":"q10-12.webp","w":1557,"h":602}],"nch":4,"ans":1,"eimg":[{"src":"e10-12-0.webp","w":1557,"h":404}]},{"id":"10-13","sec":10,"no":"13","src":"2023년 국가직 9급","img":[{"src":"q10-13.webp","w":1557,"h":792}],"nch":4,"ans":4,"eimg":[{"src":"e10-13-0.webp","w":1557,"h":494}]},{"id":"10-14","sec":10,"no":"14","src":"2025년 국가직 9급","img":[{"src":"q10-14.webp","w":1557,"h":675}],"nch":4,"ans":2,"eimg":[{"src":"e10-14-0.webp","w":1557,"h":1304}]},{"id":"10-15","sec":10,"no":"15","src":"2025년 국가직 9급","img":[{"src":"q10-15.webp","w":1557,"h":644}],"nch":4,"ans":2,"eimg":[{"src":"e10-15-0.webp","w":1557,"h":456}]},{"id":"11-01","sec":11,"no":"01","src":"2020년 국가직 9급","img":[{"src":"q11-01.webp","w":1557,"h":1967}],"nch":4,"ans":3,"eimg":[{"src":"e11-01-0.webp","w":1557,"h":1618}]},{"id":"11-02","sec":11,"no":"02","src":"2014년 국가직 7급","img":[{"src":"q11-02.webp","w":1557,"h":592}],"nch":4,"ans":2,"eimg":[{"src":"e11-02-0.webp","w":1557,"h":1609}]},{"id":"12-01","sec":12,"no":"01","src":"2020년 국가직 9급","img":[{"src":"q12-01.webp","w":1557,"h":592}],"nch":4,"ans":1,"eimg":[{"src":"e12-01-0.webp","w":1557,"h":2135}]},{"id":"13-01","sec":13,"no":"01","src":"2017년 지방직 9급","img":[{"src":"q13-01.webp","w":1557,"h":1395}],"nch":4,"ans":1,"eimg":[{"src":"e13-01-0.webp","w":1557,"h":1812}]},{"id":"13-02","sec":13,"no":"02","src":"2013년 국가직 7급","img":[{"src":"q13-02.webp","w":1557,"h":907}],"nch":4,"ans":2,"eimg":[{"src":"e13-02-0.webp","w":1557,"h":1649},{"src":"e13-02-1.webp","w":1557,"h":899}]},{"id":"13-03","sec":13,"no":"03","src":"2022년 국가직 9급","img":[{"src":"q13-03.webp","w":1557,"h":649}],"nch":4,"ans":4,"eimg":[{"src":"e13-03-0.webp","w":1557,"h":458}]},{"id":"13-04","sec":13,"no":"04","src":"2022년 국가직 9급","img":[{"src":"q13-04.webp","w":1557,"h":651}],"nch":4,"ans":2,"eimg":[{"src":"e13-04-0.webp","w":1557,"h":226}]},{"id":"14-01","sec":14,"no":"01","src":"2014년 국가직 9급","img":[{"src":"q14-01.webp","w":1557,"h":484}],"nch":4,"ans":1,"eimg":[{"src":"e14-01-0.webp","w":1557,"h":708}]},{"id":"14-02","sec":14,"no":"02","src":"2013년 국가직 9급","img":[{"src":"q14-02.webp","w":1557,"h":433}],"nch":4,"ans":1,"eimg":[{"src":"e14-02-0.webp","w":1557,"h":710}]},{"id":"14-03","sec":14,"no":"03","src":"2022년 국가직 9급","img":[{"src":"q14-03.webp","w":1557,"h":360}],"nch":4,"ans":2,"eimg":[{"src":"e14-03-0.webp","w":1557,"h":213}]},{"id":"14-04","sec":14,"no":"04","src":"2026년 지방직 9급","img":[{"src":"q14-04.webp","w":1557,"h":304}],"nch":4,"ans":2,"eimg":[{"src":"e14-04-0.webp","w":1557,"h":158}]},{"id":"14-05","sec":14,"no":"05","src":"2026년 지방직 9급","img":[{"src":"q14-05.webp","w":1557,"h":692}],"nch":4,"ans":3,"eimg":[{"src":"e14-05-0.webp","w":1557,"h":224}]},{"id":"15-01","sec":15,"no":"01","src":"2011년 지방직 9급","img":[{"src":"q15-01.webp","w":1557,"h":495}],"nch":4,"ans":1,"eimg":[{"src":"e15-01-0.webp","w":1557,"h":585}]},{"id":"16-01","sec":16,"no":"01","src":"2017년 국가직 9급","img":[{"src":"q16-01.webp","w":1557,"h":1274}],"nch":4,"ans":2,"eimg":[{"src":"e16-01-0.webp","w":1557,"h":364}]},{"id":"16-02","sec":16,"no":"02","src":"2016년 국가직 9급","img":[{"src":"q16-02.webp","w":1557,"h":1017}],"nch":4,"ans":3,"eimg":[{"src":"e16-02-0.webp","w":1557,"h":283}]},{"id":"16-03","sec":16,"no":"03","src":"2013년 국가직 9급","img":[{"src":"q16-03.webp","w":1557,"h":1065}],"nch":4,"ans":4,"eimg":[{"src":"e16-03-0.webp","w":1557,"h":893}]},{"id":"17-01","sec":17,"no":"01","src":"2017년 지방직 9급","img":[{"src":"q17-01.webp","w":1557,"h":306}],"nch":4,"ans":3,"eimg":[{"src":"e17-01-0.webp","w":1557,"h":948}]},{"id":"17-02","sec":17,"no":"02","src":"2016년 국가직 7급","img":[{"src":"q17-02.webp","w":1557,"h":714}],"nch":4,"ans":1,"eimg":[{"src":"e17-02-0.webp","w":1557,"h":1080}]},{"id":"17-03","sec":17,"no":"03","src":"2024년 국가직 7급","img":[{"src":"q17-03.webp","w":1557,"h":561}],"nch":4,"ans":1,"eimg":[{"src":"e17-03-0.webp","w":1557,"h":454}]},{"id":"18-01","sec":18,"no":"01","src":"2016년 국가직 9급","img":[{"src":"q18-01.webp","w":1557,"h":381}],"nch":4,"ans":2,"eimg":[{"src":"e18-01-0.webp","w":1557,"h":923}]},{"id":"18-02","sec":18,"no":"02","src":"2015년 국가직 9급","img":[{"src":"q18-02.webp","w":1557,"h":379}],"nch":4,"ans":4,"eimg":[{"src":"e18-02-0.webp","w":1557,"h":622}]},{"id":"18-03","sec":18,"no":"03","src":"2012년 국가직 7급","img":[{"src":"q18-03.webp","w":1557,"h":252}],"nch":4,"ans":1,"eimg":[{"src":"e18-03-0.webp","w":1557,"h":2137}]},{"id":"18-04","sec":18,"no":"04","src":"2012년 지방직 9급","img":[{"src":"q18-04.webp","w":1557,"h":599}],"nch":4,"ans":3,"eimg":[{"src":"e18-04-0.webp","w":1557,"h":749}]},{"id":"18-05","sec":18,"no":"05","src":"2012년 지방직 9급","img":[{"src":"q18-05.webp","w":1557,"h":433}],"nch":4,"ans":3,"eimg":[{"src":"e18-05-0.webp","w":1557,"h":211}]},{"id":"18-06","sec":18,"no":"06","src":"2012년 지방직 9급","img":[{"src":"q18-06.webp","w":1557,"h":433}],"nch":4,"ans":2,"eimg":[{"src":"e18-06-0.webp","w":1557,"h":1109}]},{"id":"18-07","sec":18,"no":"07","src":"2011년 국가직 9급 변형","img":[{"src":"q18-07.webp","w":1557,"h":381}],"nch":4,"ans":4,"eimg":[{"src":"e18-07-0.webp","w":1557,"h":2123}]},{"id":"18-08","sec":18,"no":"08","src":"2010년 국가직 9급","img":[{"src":"q18-08.webp","w":1557,"h":660}],"nch":4,"ans":1,"eimg":[{"src":"e18-08-0.webp","w":1557,"h":802}]},{"id":"18-09","sec":18,"no":"09","src":"2010년 국가직 9급","img":[{"src":"q18-09.webp","w":1557,"h":432}],"nch":4,"ans":1,"eimg":[{"src":"e18-09-0.webp","w":1557,"h":352}]},{"id":"18-10","sec":18,"no":"10","src":"2010년 국가직 9급","img":[{"src":"q18-10.webp","w":1557,"h":540}],"nch":4,"ans":2,"eimg":[{"src":"e18-10-0.webp","w":1557,"h":1085}]},{"id":"18-11","sec":18,"no":"11","src":"2024년 국가직 9급","img":[{"src":"q18-11.webp","w":1557,"h":487}],"nch":4,"ans":2,"eimg":[{"src":"e18-11-0.webp","w":1557,"h":222}]},{"id":"18-12","sec":18,"no":"12","src":"2024년 국가직 7급","img":[{"src":"q18-12.webp","w":1557,"h":381}],"nch":4,"ans":4,"eimg":[{"src":"e18-12-0.webp","w":1557,"h":575}]}]};
+const Q=DATA.problems;
+const TOOLS=[
+ {id:'pen',c:'#16181d',l:'검정 펜'},
+ {id:'red',c:'#d62839',l:'빨간 펜'},
+ {id:'blue',c:'#1f4fd1',l:'파란 펜'},
+ {id:'hl',c:'#ffd60a',l:'형광펜'},
+ {id:'er',l:'지우개'}
+];
+const N='①②③④⑤',K='penquiz:'+DATA.key;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const zw=$('zw'),sc=$('scroller'),sheet=$('sheet'),col=$('col'),qbox=$('qbox'),ink=$('ink'),live=$('live');
+const ictx=ink.getContext('2d'),lctx=live.getContext('2d');
+document.title=DATA.title;$('title').textContent=DATA.title;
+
+let S=null;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+if(!S||!S.ans)S={ans:{},ink:{},cur:0};
+S.gr=S.gr||{};S.mk=S.mk||{};
+if(S.graded){Q.forEach(q=>S.gr[q.id]=true);delete S.graded}
+const isG=q=>!!S.gr[q.id],allG=()=>Q.every(isG);
+let cur=Math.min(S.cur||0,Q.length-1),tool='pen',SW=1,H=1,CL=0,CW=1;
+const dpr=Math.max(1,window.devicePixelRatio||1);
+const hist={};
+const id=()=>Q[cur].id;
+const save=()=>{S.cur=cur;try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const strokes=()=>S.ink[id()]||(S.ink[id()]=[]);
+const setInk=a=>{S.ink[id()]=a};
+const H_=()=>hist[id()]||(hist[id()]=[]);
+const secOf=n=>DATA.sections.find(x=>x.n===n);
+const secName=n=>{const s=secOf(n);return !s?'':s.label?s.label+' '+s.t:s.n+'절 '+s.t.replace(/\(.*\)/,'')};
+const secShort=n=>{const s=secOf(n);return !s?'':s.label?s.label:s.n+'절'};
+const isRep=q=>q.no==='대표';
+const nl=q=>isRep(q)?'대표문제':(+q.no)+'번';
+const nshort=q=>isRep(q)?'대표':String(+q.no);
+const nch=q=>q.nch||q.ch.length;
+
+const ER='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 16l9-9 6 6-7 7H7z"/><path d="M9 11l6 6"/><path d="M12 20h8"/></svg>';
+const UN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/></svg>';
+const CLR='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/></svg>';
+$('tools').innerHTML=TOOLS.map(t=>`<button class="tl" data-t="${t.id}" aria-pressed="${t.id===tool}" title="${t.l}">${t.id==='er'?ER:`<i style="background:${t.c}"></i>`}<span>${t.l}</span></button>`).join('')
+ +'<span class="sep"></span>'
+ +`<button class="tl" id="undo" title="되돌리기">${UN}<span>되돌리기</span></button>`
+ +`<button class="tl" id="clear" title="이 문제 필기 지우기">${CLR}<span>전체 지우기</span></button>`;
+
+$('tools').addEventListener('click',e=>{
+ const b=e.target.closest('[data-t]');if(!b)return;
+ tool=b.dataset.t;
+ document.querySelectorAll('[data-t]').forEach(x=>x.setAttribute('aria-pressed',x===b));
+});
+$('undo').addEventListener('click',()=>{const h=hist[id()];if(h&&h.length){setInk(h.pop());redraw();save()}});
+$('clear').addEventListener('click',()=>{if(!strokes().length)return;H_().push(strokes().slice());setInk([]);redraw();save()});
+
+/* ---------- 문제 그리기 ---------- */
+function hang(t){
+ const m=String(t).match(/^([①-⑤]|[ㄱ-ㅎ]\.|[가-하]\.|\d+\.|•)\s*(.*)$/s);
+ return m?`<div class="hg"><span style="display:inline-block;width:1.6em;text-indent:0">${esc(m[1])}</span>${esc(m[2]).replace(/\n/g,'<br>')}</div>`:esc(t).replace(/\n/g,'<br>');
+}
+const cell=t=>String(t).split('\n').map(hang).join('');
+const tblHTML=e=>`<table>${e.th?`<tr>${e.th.map(h=>`<th>${esc(h)}</th>`).join('')}</tr>`:''}${e.tb.map(r=>`<tr>${r.map(c=>`<td>${cell(c)}</td>`).join('')}</tr>`).join('')}</table>`;
+function expHTML(exp){
+ return exp.map(e=>{
+  if(typeof e==='string')return `<p>${hang(e)}</p>`;
+  if(e.h)return `<h4>${esc(e.h)}</h4>`;
+  if(e.img)return `<img class="ei" src="${esc(e.img.src)}" width="${e.img.w}" height="${e.img.h}" alt="표" loading="lazy">`;
+  return `<div class="tw">${tblHTML(e)}</div>`;
+ }).join('');
+}
+function boxHTML(bx){
+ let h='',buf=[];
+ const flush=()=>{if(buf.length){h+=`<div class="box">${buf.join('')}</div>`;buf=[]}};
+ for(const b of bx){
+  if(b.t==='tb'){flush();h+=`<div class="tw qtb">${tblHTML(b)}</div>`}
+  else if(b.t==='q'){flush();h+=`<p class="qx">${esc(b.x)}</p>`}
+  else buf.push(`<p>${b.t==='i'?hang(b.x):esc(b.x)}</p>`);
+ }
+ flush();return h;
+}
+function progress(){
+ const n=Q.filter(q=>S.ans[q.id]).length,G=Q.filter(isG),k=G.filter(q=>S.ans[q.id]===q.ans).length;
+ $('ptxt').innerHTML=`<b>${n}</b> / ${Q.length}`+(G.length?` · 정답 ${k}/${G.length}`:'');
+ $('pbar').style.width=(n/Q.length*100)+'%';
+}
+function render(){
+ const q=Q[cur],my=S.ans[q.id],g=isG(q);
+ const meta=`<div class="meta"><span>${esc(secName(q.sec))} · ${nl(q)}${S.mk[q.id]?'<span class="mtag">● 오답 마크</span>':''}</span>${q.img?'':`<span class="src">${esc(q.src)}</span>`}</div>`;
+ if(q.img){
+  qbox.innerHTML=meta+q.img.map(m=>`<img class="qi" src="${esc(m.src)}" width="${m.w}" height="${m.h}" alt="" draggable="false">`).join('');
+ }else{
+  qbox.innerHTML=meta
+  +`<div class="qt"><b>${+q.no}.</b>${esc(q.q)}</div>`
+  +boxHTML(q.box)
+  +`<div class="chs">${q.ch.map((x,i)=>{
+    let k='ch';if(g&&i+1===q.ans)k+=' ok';if(g&&my===i+1&&my!==q.ans)k+=' no';
+    return `<p class="${k}"><span>${N[i]}</span>${esc(x)}</p>`}).join('')}</div>`;
+ }
+ $('omr').innerHTML=Array.from({length:nch(q)},(_,j)=>{const i=j+1;
+   let k='o';if(my===i)k+=' on';if(g&&i===q.ans)k+=' ok';if(g&&my===i&&i!==q.ans)k+=' no';
+   return `<button class="${k}" data-i="${i}" ${g?'disabled':''} aria-label="${i}번" aria-pressed="${my===i}">${i}</button>`}).join('');
+ if(g){
+  const ok=my===q.ans;
+  $('exp').innerHTML=`<h3>${ok?'정답':'오답'} · 정답 ${N[q.ans-1]}${my&&!ok?`, 고른 답 ${N[my-1]}`:''}${my?'':', 답 안 고름'}</h3>${q.law?`<p class="law">관련 법조문: ${esc(q.law)}</p>`:''}${q.eimg?q.eimg.map(m=>`<img class="ei" src="${esc(m.src)}" width="${m.w}" height="${m.h}" alt="해설" loading="lazy">`).join(''):expHTML(q.exp)}`;
+  $('expw').hidden=false;
+ }else $('expw').hidden=true;
+ $('prev').disabled=cur===0;
+ $('next').textContent=cur<Q.length-1?'다음':(allG()?'결과 보기':'채점하기');
+ $('mkbtn').setAttribute('aria-pressed',!!S.mk[q.id]);
+ progress();
+ requestAnimationFrame(fit);
+}
+function go(i){cur=i;sc.scrollTop=0;sc.scrollLeft=0;render();save()}
+
+/* ---------- 필기 ---------- */
+/* 확대·축소: 문제지(글자+필기)를 통째로 키운다. 줄바꿈은 그대로라 필기 위치가 어긋나지 않음 */
+let Z=Math.min(3,Math.max(1,+S.z||1)),BW=1;
+function layout(){
+ BW=sc.clientWidth||1;
+ if(sheet.style.width!==BW+'px')sheet.style.width=BW+'px';
+ sheet.style.transform=Z===1?'':`scale(${Z})`;
+ zw.style.width=BW*Z+'px';
+ zw.style.height=sheet.offsetHeight*Z+'px';
+}
+function fit(){
+ layout();
+ SW=BW;H=sheet.offsetHeight;CL=col.offsetLeft;CW=col.clientWidth||1;
+ const k=Math.min(dpr*Z,Math.sqrt(2.4e7/(SW*H)));
+ for(const [c,x] of [[ink,ictx],[live,lctx]]){c.width=Math.round(SW*k);c.height=Math.round(H*k);x.setTransform(k,0,0,k,0,0)}
+ redraw();
+}
+const ro=new ResizeObserver(()=>fit());ro.observe(sheet);ro.observe(sc);
+function zoomAt(z,mx,my){
+ const cx=(sc.scrollLeft+mx)/Z,cy=(sc.scrollTop+my)/Z;
+ Z=Math.min(3,Math.max(1,z));layout();
+ sc.scrollLeft=cx*Z-mx;sc.scrollTop=cy*Z-my;
+}
+let wt=0;
+sc.addEventListener('wheel',e=>{
+ if(!e.ctrlKey)return;e.preventDefault();
+ const r=sc.getBoundingClientRect();zoomAt(Z*Math.exp(-e.deltaY*0.01),e.clientX-r.left,e.clientY-r.top);
+ clearTimeout(wt);wt=setTimeout(()=>{fit();S.z=Z;save()},150);
+},{passive:false});
+
+function drawS(x,s){
+ const P=s.p.map(a=>[CL+a[0]*CW,a[1]*CW,a[2]]);
+ x.save();x.lineCap='round';x.lineJoin='round';x.strokeStyle=s.c;
+ if(s.k==='hl'){
+  x.globalAlpha=.38;x.lineWidth=s.w;x.beginPath();x.moveTo(P[0][0],P[0][1]);
+  for(const p of P)x.lineTo(p[0],p[1]);
+  if(P.length===1)x.lineTo(P[0][0]+.1,P[0][1]);
+  x.stroke();x.restore();return;
+ }
+ const lw=p=>s.w*(.35+1.1*p);
+ if(P.length<3){
+  const l=P[P.length-1];x.lineWidth=lw(P[0][2]);x.beginPath();x.moveTo(P[0][0],P[0][1]);x.lineTo(l[0]+.01,l[1]);x.stroke();x.restore();return;
+ }
+ let m0=P[0];
+ for(let i=1;i<P.length-1;i++){
+  const a=P[i],b=P[i+1],m1=[(a[0]+b[0])/2,(a[1]+b[1])/2];
+  x.lineWidth=lw(a[2]);x.beginPath();x.moveTo(m0[0],m0[1]);x.quadraticCurveTo(a[0],a[1],m1[0],m1[1]);x.stroke();m0=m1;
+ }
+ const l=P[P.length-1];x.lineWidth=lw(l[2]);x.beginPath();x.moveTo(m0[0],m0[1]);x.lineTo(l[0],l[1]);x.stroke();x.restore();
+}
+function redraw(){ictx.clearRect(0,0,SW,H);for(const s of strokes())drawS(ictx,s)}
+
+const pr=e=>e.pointerType==='pen'?Math.max(.08,e.pressure||.5):.5;
+function pos(e){const r=live.getBoundingClientRect();return[+(((e.clientX-r.left)/Z-CL)/CW).toFixed(4),+(((e.clientY-r.top)/Z)/CW).toFixed(4),+pr(e).toFixed(2)]}
+
+let D=null,pan=null,raf=0;
+function paint(){raf=0;if(!D||D.er)return;lctx.clearRect(0,0,SW,H);drawS(lctx,D.s)}
+function sd(p,a,b){
+ const dx=b[0]-a[0],dy=b[1]-a[1],L=dx*dx+dy*dy;
+ const t=L?Math.max(0,Math.min(1,((p[0]-a[0])*dx+(p[1]-a[1])*dy)/L)):0;
+ return Math.hypot(p[0]-a[0]-t*dx,p[1]-a[1]-t*dy);
+}
+function hit(s,p,r){
+ if(s.p.length===1)return Math.hypot(s.p[0][0]-p[0],s.p[0][1]-p[1])<r;
+ for(let i=1;i<s.p.length;i++)if(sd(p,s.p[i-1],s.p[i])<r)return true;
+ return false;
+}
+function straight(p0,p){
+ const dx=p[0]-p0[0],dy=p[1]-p0[1];
+ if(Math.abs(dy)<=Math.abs(dx)*0.105)return[p[0],p0[1],p[2]];
+ return p;
+}
+function rub(p){
+ const a=strokes();
+ const keep=a.filter(s=>!hit(s,p,(14/Z+(s.k==='hl'?9:0))/CW));
+ if(keep.length!==a.length){setInk(keep);D.n++;redraw()}
+}
+/* 손가락: 한 손가락은 밀어서 이동, 두 손가락은 확대·축소. 펜을 쓰는 중에는 손바닥으로 보고 무시 */
+const TP=new Map();let pin=null,lastPen=0;
+function gesture(){
+ const v=[...TP.entries()];
+ if(v.length>=2){
+  const a=v[0][1],b=v[1][1],r=sc.getBoundingClientRect(),mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;
+  pin={d0:Math.hypot(a.x-b.x,a.y-b.y)||1,z0:Z,cx:(sc.scrollLeft+mx)/Z,cy:(sc.scrollTop+my)/Z};pan=null;
+ }else if(v.length===1){pin=null;pan={id:v[0][0],x:v[0][1].x,y:v[0][1].y,sl:sc.scrollLeft,st:sc.scrollTop}}
+ else{pin=null;pan=null}
+}
+function dropTouches(){if(pin){pin=null;fit();S.z=Z;save()}TP.clear();pan=null}
+live.addEventListener('pointerdown',e=>{
+ const t=e.pointerType;
+ if(t==='touch'){
+  if(D||performance.now()-lastPen<600)return;
+  TP.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  try{live.setPointerCapture(e.pointerId)}catch(_){}
+  gesture();return;
+ }
+ if(t==='mouse'&&e.button!==0)return;
+ if(t==='pen'){lastPen=performance.now();dropTouches()}
+ if(D)return;
+ pan=null;e.preventDefault();
+ try{live.setPointerCapture(e.pointerId)}catch(_){}
+ const er=tool==='er'||(e.buttons&32)||(t==='pen'&&(e.buttons&2));
+ H_().push(strokes().slice());
+ const T=TOOLS.find(x=>x.id===tool);
+ D={id:e.pointerId,er:!!er,n:0,s:er?null:{k:tool==='hl'?'hl':'pen',c:T.c,w:tool==='hl'?18:2.4,p:[pos(e)]}};
+ if(D.er)rub(pos(e));else paint();
+});
+live.addEventListener('pointermove',e=>{
+ if(e.pointerType==='pen')lastPen=performance.now();
+ if(TP.has(e.pointerId)){
+  TP.set(e.pointerId,{x:e.clientX,y:e.clientY});
+  if(pin&&TP.size>=2){
+   const v=[...TP.values()],a=v[0],b=v[1],r=sc.getBoundingClientRect();
+   const mx=(a.x+b.x)/2-r.left,my=(a.y+b.y)/2-r.top;
+   Z=Math.min(3,Math.max(1,pin.z0*Math.hypot(a.x-b.x,a.y-b.y)/pin.d0));layout();
+   sc.scrollLeft=pin.cx*Z-mx;sc.scrollTop=pin.cy*Z-my;
+  }else if(pan&&e.pointerId===pan.id){sc.scrollLeft=pan.sl-(e.clientX-pan.x);sc.scrollTop=pan.st-(e.clientY-pan.y)}
+  return;
+ }
+ if(!D||e.pointerId!==D.id)return;
+ let ev=e.getCoalescedEvents?e.getCoalescedEvents():[];if(!ev.length)ev=[e];
+ if(D.s&&D.s.k==='hl'){const p0=D.s.p[0];D.s.p=[p0,straight(p0,pos(e))]}
+ else for(const v of ev){const p=pos(v);if(D.er)rub(p);else D.s.p.push(p)}
+ if(!D.er&&!raf)raf=requestAnimationFrame(paint);
+});
+function end(e){
+ if(TP.has(e.pointerId)){
+  TP.delete(e.pointerId);
+  if(pin&&TP.size<2){pin=null;fit();S.z=Z;save()}
+  gesture();return;
+ }
+ if(!D||e.pointerId!==D.id)return;
+ if(D.er){if(!D.n)H_().pop()}else strokes().push(D.s);
+ D=null;cancelAnimationFrame(raf);raf=0;lctx.clearRect(0,0,SW,H);redraw();save();
+}
+live.addEventListener('pointerup',end);
+live.addEventListener('pointercancel',end);
+live.addEventListener('contextmenu',e=>e.preventDefault());
+
+/* ---------- 답안·이동 ---------- */
+$('omr').addEventListener('click',e=>{
+ const b=e.target.closest('[data-i]');if(!b||isG(Q[cur]))return;
+ const i=+b.dataset.i;if(S.ans[id()]===i)delete S.ans[id()];else S.ans[id()]=i;
+ render();save();
+});
+$('prev').addEventListener('click',()=>{if(cur>0)go(cur-1)});
+$('next').addEventListener('click',()=>{
+ if(cur<Q.length-1)go(cur+1);else if(allG())showRes();else tryGrade();
+});
+
+function showList(){
+ const g=allG();
+ $('lstcard').innerHTML=`<h2>문제 목록</h2><p>번호를 누르면 그 문제로 가요. 빨간 점은 오답 마크한 문제예요.</p><div class="gd">${Q.map((q,i)=>{
+   const lab=i===0||Q[i-1].sec!==q.sec?`<span class="glab">${esc(secName(q.sec))}</span>`:'';
+   let k='gb';if(S.ans[q.id])k+=' done';if(isG(q))k+=S.ans[q.id]===q.ans?' ok':' no';if(S.mk[q.id])k+=' mk';if(i===cur)k+=' cur';
+   return lab+`<button class="${k}" data-g="${i}" aria-label="${esc(secShort(q.sec))} ${nl(q)}">${isRep(q)?'대':+q.no}</button>`}).join('')}</div><div class="ra"><button class="btn" id="lclose">닫기</button><button class="btn pri" id="lgrade">${g?'결과 보기':'채점하기'}</button></div>`;
+ $('lst').hidden=false;
+}
+$('prog').addEventListener('click',showList);
+$('lstcard').addEventListener('click',e=>{
+ const b=e.target.closest('[data-g]');
+ if(b){$('lst').hidden=true;go(+b.dataset.g);return}
+ if(e.target.closest('#lclose'))$('lst').hidden=true;
+ if(e.target.closest('#lgrade')){$('lst').hidden=true;allG()?showRes():tryGrade()}
+});
+
+let onYes=null;
+function ask(msg,fn){$('dlgmsg').textContent=msg;onYes=fn;$('dlg').hidden=false;$('dlgyes').focus()}
+$('dlgno').addEventListener('click',()=>{$('dlg').hidden=true});
+$('dlgyes').addEventListener('click',()=>{$('dlg').hidden=true;if(onYes)onYes()});
+function tryGrade(){
+ const miss=Q.filter(q=>!S.ans[q.id]&&!isG(q));
+ if(miss.length)ask(miss.length<=8?`${miss.map(q=>secShort(q.sec)+' '+nl(q)).join(', ')} 답을 아직 고르지 않았어요. 그대로 채점할까요?`:`답을 고르지 않은 문제가 ${miss.length}개 있어요. 그대로 채점할까요?`,grade);else grade();
+}
+function grade(){Q.forEach(q=>S.gr[q.id]=true);save();render();showRes()}
+let tt=0;
+function toast(m){const t=$('toast');t.textContent=m;t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>{t.hidden=true},2200)}
+function gradeOne(){
+ const q=Q[cur];
+ if(isG(q))return toast('이미 채점한 문제예요');
+ if(!S.ans[q.id])return toast('답을 먼저 골라 주세요');
+ S.gr[q.id]=true;save();render();
+ toast(S.ans[q.id]===q.ans?'정답이에요':'틀렸어요 · 아래에 해설이 있어요');
+}
+function gradeDone(){
+ const L=Q.filter(q=>S.ans[q.id]&&!isG(q));
+ if(!L.length)return toast('새로 채점할 푼 문제가 없어요');
+ L.forEach(q=>S.gr[q.id]=true);save();render();showRes();
+}
+function toggleMark(){
+ const q=Q[cur];
+ if(S.mk[q.id])delete S.mk[q.id];else S.mk[q.id]=true;
+ save();render();toast(S.mk[q.id]?'오답 마크했어요':'오답 마크를 지웠어요');
+}
+$('g1').addEventListener('click',gradeOne);
+$('g2').addEventListener('click',gradeDone);
+$('mkbtn').addEventListener('click',toggleMark);
+function resetOne(){
+ const q=Q[cur];
+ delete S.ans[q.id];delete S.gr[q.id];delete S.ink[q.id];delete hist[q.id];
+ save();render();toast(`초기화했어요 · ${secShort(q.sec)} ${nl(q)}`);
+}
+function resetAll(){
+ S={ans:{},ink:{},gr:{},mk:S.mk,cur:0,z:S.z};for(const k in hist)delete hist[k];
+ go(0);toast('전체 문제를 초기화했어요');
+}
+$('rsbtn').addEventListener('click',()=>{$('rst').hidden=false;$('rsone').focus()});
+$('rsno').addEventListener('click',()=>{$('rst').hidden=true});
+$('rsone').addEventListener('click',()=>{$('rst').hidden=true;resetOne()});
+$('rsall').addEventListener('click',()=>{$('rst').hidden=true;resetAll()});
+function showRes(){
+ const G=Q.filter(isG),ok=G.filter(q=>S.ans[q.id]===q.ans).length;
+ const cut=s=>s.length>32?s.slice(0,32)+'…':s;
+ $('rescard').innerHTML=`<p class="big">${ok}<small> / ${G.length}</small></p><p>채점한 ${G.length}문제 결과예요${G.length<Q.length?` (전체 ${Q.length}문제 중)`:''}. 문항을 누르면 내가 쓴 필기가 그대로 남은 채로 다시 보고, 아래에서 해설도 볼 수 있어요.</p><div class="rows">${Q.map((q,i)=>{
+   if(!isG(q))return '';
+   const m=S.ans[q.id],o=m===q.ans;
+   return `<button class="row ${o?'ok':'no'}" data-r="${i}"><b>${q.sec}-${nshort(q)}</b><span class="rt">${S.mk[q.id]?'<span class="mtag" style="margin:0 6px 0 0">●</span>':''}${esc(cut(q.q||secName(q.sec)))}</span><span>내 답 ${m?N[m-1]:'—'}</span><span>정답 ${N[q.ans-1]}</span><em>${o?'O':'X'}</em></button>`}).join('')}</div><div class="ra"><button class="btn" id="again">처음부터 다시 풀기</button><button class="btn pri" id="back">문제로 돌아가기</button></div>`;
+ $('res').hidden=false;
+}
+$('rescard').addEventListener('click',e=>{
+ const r=e.target.closest('[data-r]');
+ if(r){$('res').hidden=true;go(+r.dataset.r);return}
+ if(e.target.closest('#back'))$('res').hidden=true;
+ if(e.target.closest('#again'))ask('답, 채점, 필기를 모두 지우고 1번부터 다시 풀까요? 오답 마크는 남겨 둬요.',()=>{S={ans:{},ink:{},gr:{},mk:S.mk,cur:0,z:S.z};for(const k in hist)delete hist[k];$('res').hidden=true;go(0)});
+});
+document.addEventListener('keydown',e=>{
+ if(e.key==='Escape'){$('res').hidden=true;$('dlg').hidden=true;$('lst').hidden=true;$('rst').hidden=true}
+ if(!$('res').hidden||!$('dlg').hidden||!$('lst').hidden||!$('rst').hidden)return;
+ if(e.key==='ArrowRight'&&cur<Q.length-1)go(cur+1);
+ if(e.key==='ArrowLeft'&&cur>0)go(cur-1);
+ if((e.ctrlKey||e.metaKey)&&e.key==='z'){e.preventDefault();$('undo').click()}
+});
+
+render();
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+}
+</script>
+</body>
+</html>
