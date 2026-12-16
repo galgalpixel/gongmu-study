@@ -1,5 +1,5 @@
 // 오프라인 캐시. 앱 파일을 고친 뒤 올릴 때는 아래 버전 숫자를 하나 올려 주세요.
-const CACHE = 'gs-gw04-v1';
+const CACHE = 'gs-gw04-v2';
 const FILES = ["./", "./index.html", "./manifest.webmanifest", "./icon-192.png", "./icon-512.png", "./t4-1-50-0.webp"];
 
 self.addEventListener('install', e => {
